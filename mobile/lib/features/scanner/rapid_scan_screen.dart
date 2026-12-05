@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
-
 import '../../services/database/database_service.dart';
 import '../../services/evaluation_service.dart';
 import '../../services/image_picker_service.dart';
 import '../../services/omr_api_service.dart';
 import '../exam/results/exam_results_screen.dart';
-
 enum QueueItemStatus { pending, processing, completed, failed }
-
 class RapidScanItem {
   RapidScanItem({
     required this.id,
@@ -20,7 +17,6 @@ class RapidScanItem {
     this.totalQuestions,
     this.errorMessage,
   });
-
   final String id;
   final XFile imageFile;
   final String roll;
@@ -29,7 +25,6 @@ class RapidScanItem {
   int? totalQuestions;
   String? errorMessage;
 }
-
 class RapidScanScreen extends StatefulWidget {
   const RapidScanScreen({
     super.key,
@@ -40,14 +35,12 @@ class RapidScanScreen extends StatefulWidget {
     this.imagePickerService,
     this.omrApiService,
   });
-
   final int examId;
   final String examName;
   final Map<int, String?> answerKey;
   final String initialRoll;
   final ImagePickerService? imagePickerService;
   final OmrApiService? omrApiService;
-
   static String incrementRoll(String currentRoll) {
     final match = RegExp(r'^(.*?)(\d+)$').firstMatch(currentRoll);
     if (match != null) {
@@ -59,20 +52,16 @@ class RapidScanScreen extends StatefulWidget {
     }
     return '$currentRoll-1';
   }
-
   @override
   State<RapidScanScreen> createState() => _RapidScanScreenState();
 }
-
 class _RapidScanScreenState extends State<RapidScanScreen> {
   late final ImagePickerService _imagePickerService;
   late final OmrApiService _omrApiService;
   late final TextEditingController _rollController;
-
   final List<RapidScanItem> _queue = [];
   bool _isProcessingQueue = false;
   late String _nextRoll;
-
   @override
   void initState() {
     super.initState();
@@ -81,13 +70,11 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
     _nextRoll = widget.initialRoll;
     _rollController = TextEditingController(text: _nextRoll);
   }
-
   @override
   void dispose() {
     _rollController.dispose();
     super.dispose();
   }
-
   Future<void> _captureCamera() async {
     final currentRoll = _rollController.text.trim().isEmpty
         ? _nextRoll
@@ -102,15 +89,12 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
         imageFile: image,
         roll: currentRoll,
       );
-
       final next = RapidScanScreen.incrementRoll(currentRoll);
-
       setState(() {
         _queue.add(newItem);
         _nextRoll = next;
         _rollController.text = next;
       });
-
       _startQueueProcessor();
     } catch (e) {
       if (!mounted) return;
@@ -119,19 +103,15 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
       );
     }
   }
-
   Future<void> _pickMultiGallery() async {
     final currentRoll = _rollController.text.trim().isEmpty
         ? _nextRoll
         : _rollController.text.trim();
-
     try {
       final images = await _imagePickerService.pickMultiFromGallery();
       if (images.isEmpty) return;
-
       var rollTracker = currentRoll;
       final newItems = <RapidScanItem>[];
-
       for (int i = 0; i < images.length; i++) {
         newItems.add(
           RapidScanItem(
@@ -142,13 +122,11 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
         );
         rollTracker = RapidScanScreen.incrementRoll(rollTracker);
       }
-
       setState(() {
         _queue.addAll(newItems);
         _nextRoll = rollTracker;
         _rollController.text = rollTracker;
       });
-
       _startQueueProcessor();
     } catch (e) {
       if (!mounted) return;
@@ -157,33 +135,27 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
       );
     }
   }
-
   Future<void> _startQueueProcessor() async {
     if (_isProcessingQueue) return;
     _isProcessingQueue = true;
-
     while (mounted) {
       final pendingIndex = _queue.indexWhere(
         (item) => item.status == QueueItemStatus.pending,
       );
       if (pendingIndex == -1) break;
-
       final item = _queue[pendingIndex];
       setState(() {
         item.status = QueueItemStatus.processing;
       });
-
       try {
         final omrResult = await _omrApiService.processImage(
           imagePath: item.imageFile.path,
           imageName: item.imageFile.name,
         );
-
         final eval = EvaluationService.instance.evaluate(
           answers: omrResult.answers,
           answerKey: widget.answerKey,
         );
-
         await DatabaseService.instance.saveStudentEvaluation(
           examId: widget.examId,
           studentRoll: item.roll,
@@ -193,7 +165,6 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
           wrongCount: eval.wrongCount,
           blankCount: eval.blankCount,
         );
-
         if (!mounted) break;
         setState(() {
           item.status = QueueItemStatus.completed;
@@ -208,10 +179,8 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
         });
       }
     }
-
     _isProcessingQueue = false;
   }
-
   void _retryItem(RapidScanItem item) {
     setState(() {
       item.status = QueueItemStatus.pending;
@@ -219,7 +188,6 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
     });
     _startQueueProcessor();
   }
-
   void _openResults() {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -230,7 +198,6 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     final completedCount =
@@ -242,13 +209,12 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
             i.status == QueueItemStatus.processing ||
             i.status == QueueItemStatus.pending)
         .length;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Rapid Scan'),
         actions: [
           IconButton(
-            tooltip: 'View Results',
+            tooltip: 'View Results.',
             onPressed: _openResults,
             icon: const Icon(Icons.assessment_outlined),
           ),
@@ -256,7 +222,6 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
       ),
       body: Column(
         children: [
-          // Header Config Card
           Padding(
             padding: const EdgeInsets.all(16),
             child: Card(
@@ -287,7 +252,7 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       decoration: const InputDecoration(
                         labelText: 'Next Student Roll Number',
-                        hintText: 'e.g. 101',
+                        hintText: 'e.g. 94',
                         prefixIcon: Icon(Icons.badge_outlined),
                         border: OutlineInputBorder(),
                         isDense: true,
@@ -306,8 +271,6 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
               ),
             ),
           ),
-
-          // Action Buttons
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
@@ -316,7 +279,7 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
                   child: FilledButton.icon(
                     onPressed: _captureCamera,
                     icon: const Icon(Icons.camera_alt),
-                    label: const Text('Snap Photo'),
+                    label: const Text('Snap Photo.'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -324,16 +287,13 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _pickMultiGallery,
                     icon: const Icon(Icons.photo_library),
-                    label: const Text('Pick Gallery'),
+                    label: const Text('Pick Gallery.'),
                   ),
                 ),
               ],
             ),
           ),
-
           const SizedBox(height: 12),
-
-          // Progress Badges
           if (_queue.isNotEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -378,10 +338,7 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
                 ],
               ),
             ),
-
           const SizedBox(height: 8),
-
-          // Queue List
           Expanded(
             child: _queue.isEmpty
                 ? Center(
@@ -395,14 +352,14 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Rapid Scan Ready',
+                          'Rapid Scan  is Ready',
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 8),
                         const Padding(
                           padding: EdgeInsets.symmetric(horizontal: 32),
                           child: Text(
-                            'Click photos continuously or select multiple images from gallery. Evaluation runs in the background and saves automatically!',
+                            'Click photo continuously with camera or select multiple images from gallery. Evaluation runs in the background and saves automatically!',
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 13, color: Colors.grey),
                           ),
@@ -431,10 +388,10 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
                             item.status == QueueItemStatus.completed
                                 ? 'Score: ${item.score}/${item.totalQuestions} (Saved to SQLite)'
                                 : item.status == QueueItemStatus.processing
-                                    ? 'Processing via OMR backend...'
+                                    ? 'Processing via omr backend...'
                                     : item.status == QueueItemStatus.failed
                                         ? 'Error: ${item.errorMessage ?? 'Evaluation failed'}'
-                                        : 'Waiting in queue...',
+                                        : 'Waiting in queue....',
                             style: TextStyle(
                               fontSize: 12,
                               color: item.status == QueueItemStatus.failed
@@ -458,8 +415,6 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
                     },
                   ),
           ),
-
-          // Bottom Bar
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -477,7 +432,6 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
       ),
     );
   }
-
   Color _statusBgColor(QueueItemStatus status) {
     switch (status) {
       case QueueItemStatus.pending:
@@ -490,7 +444,6 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
         return Colors.red.shade100;
     }
   }
-
   Color _statusFgColor(QueueItemStatus status) {
     switch (status) {
       case QueueItemStatus.pending:
@@ -503,7 +456,6 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
         return Colors.red.shade900;
     }
   }
-
   Widget _statusIcon(QueueItemStatus status) {
     switch (status) {
       case QueueItemStatus.pending:
@@ -521,18 +473,15 @@ class _RapidScanScreenState extends State<RapidScanScreen> {
     }
   }
 }
-
 class _StatusChip extends StatelessWidget {
   const _StatusChip({
     required this.label,
     required this.count,
     required this.color,
   });
-
   final String label;
   final int count;
   final Color color;
-
   @override
   Widget build(BuildContext context) {
     return Container(
