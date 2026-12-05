@@ -1,69 +1,55 @@
 import 'package:flutter/material.dart';
-
 import '../../../services/database/database_service.dart';
-
 class CreateExamScreen extends StatefulWidget {
   const CreateExamScreen({super.key});
-
   @override
   State<CreateExamScreen> createState() => _CreateExamScreenState();
 }
-
 class _CreateExamScreenState extends State<CreateExamScreen> {
   final _courseNameController = TextEditingController();
   final _courseCodeController = TextEditingController();
   bool _isCreating = false;
-
   @override
   void dispose() {
     _courseNameController.dispose();
     _courseCodeController.dispose();
     super.dispose();
   }
-
   Future<void> _createExam() async {
     final courseName = _courseNameController.text.trim();
     final courseCode = _courseCodeController.text.trim();
-
     if (courseName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter a course name.')),
       );
       return;
     }
-
     if (courseCode.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter a course code.')),
       );
       return;
     }
-
     setState(() {
       _isCreating = true;
     });
-
     try {
       await DatabaseService.instance.createExam(
         courseName: courseName,
         courseCode: courseCode,
       );
-
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
-
       setState(() {
         _isCreating = false;
       });
-
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Could not create exam: $e')));
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

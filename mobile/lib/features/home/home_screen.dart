@@ -1,41 +1,33 @@
 import 'package:flutter/material.dart';
-
 import '../../core/constants/app_strings.dart';
 import '../../services/database/database_service.dart';
 import '../../services/omr_api_service.dart';
 import '../exam/create/create_exam_screen.dart';
 import '../exam/details/exam_details_screen.dart';
 import '../omr_generator/custom_omr_screen.dart';
-
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
-
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
-
 class _HomeScreenState extends State<HomeScreen> {
   List<Map<String, dynamic>> _exams = [];
   bool _loading = true;
-
   @override
   void initState() {
     super.initState();
     _loadExams();
     OmrApiService().warmUp();
   }
-
   Future<void> _loadExams() async {
     final exams = await DatabaseService.instance.getExams();
 
     if (!mounted) return;
-
     setState(() {
       _exams = exams;
       _loading = false;
     });
   }
-
   Future<void> _openCreateExam() async {
     final created = await Navigator.of(
       context,
@@ -45,7 +37,6 @@ class _HomeScreenState extends State<HomeScreen> {
       await _loadExams();
     }
   }
-
   void _openCustomOmr() {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const CustomOmrScreen()),
@@ -77,7 +68,6 @@ class _HomeScreenState extends State<HomeScreen> {
       await _loadExams();
     }
   }
-
   String _formatDate(String value) {
     final date = DateTime.tryParse(value);
 
@@ -90,7 +80,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return '${local.day}/${two(local.month)}/${local.year} '
         '${two(local.hour)}:${two(local.minute)}';
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -149,20 +138,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-
 class _HeroPanel extends StatelessWidget {
   const _HeroPanel({
     required this.onCreateExam,
     required this.onGenerateOmr,
   });
-
-  final VoidCallback onCreateExam;
-  final VoidCallback onGenerateOmr;
-
+final VoidCallback onCreateExam;
+final VoidCallback onGenerateOmr;
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-
     return Card(
       color: colorScheme.primaryContainer,
       child: Padding(
@@ -213,10 +198,8 @@ class _HeroPanel extends StatelessWidget {
     );
   }
 }
-
 class _EmptyExams extends StatelessWidget {
   const _EmptyExams();
-
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -248,7 +231,6 @@ class _EmptyExams extends StatelessWidget {
     );
   }
 }
-
 class _ExamCard extends StatelessWidget {
   const _ExamCard({
     required this.examId,
@@ -257,18 +239,15 @@ class _ExamCard extends StatelessWidget {
     required this.createdAt,
     required this.onDelete,
   });
-
-  final int examId;
-  final String courseName;
-  final String courseCode;
+final int examId;
+final String courseName;
+final String courseCode;
   final String createdAt;
   final VoidCallback onDelete;
-
   @override
   Widget build(BuildContext context) {
     final displayName =
         courseCode.isNotEmpty ? '$courseCode - $courseName' : courseName;
-
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),

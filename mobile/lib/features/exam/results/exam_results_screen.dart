@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
-
 import '../../../models/exam.dart';
 import '../../../services/database/database_service.dart';
 import '../../../services/pdf_export_service.dart';
-
 class ExamResultsScreen extends StatefulWidget {
   const ExamResultsScreen({
     super.key,
@@ -13,40 +11,32 @@ class ExamResultsScreen extends StatefulWidget {
     this.courseName,
     this.courseCode,
   });
-
-  final int examId;
-  final String examName;
-  final String? courseName;
-  final String? courseCode;
-
+final int examId;
+final String examName;
+final String? courseName;
+final String? courseCode;
   @override
   State<ExamResultsScreen> createState() => _ExamResultsScreenState();
 }
-
 class _ExamResultsScreenState extends State<ExamResultsScreen> {
   List<StudentEvaluation> _evaluations = [];
   bool _isLoading = true;
   bool _isExporting = false;
-
   @override
   void initState() {
     super.initState();
     _loadResults();
   }
-
   Future<void> _loadResults() async {
     final results = await DatabaseService.instance.getEvaluationsForExam(
       widget.examId,
     );
-
     if (!mounted) return;
-
     setState(() {
       _evaluations = results..sort((a, b) => b.score.compareTo(a.score));
       _isLoading = false;
     });
   }
-
   Future<void> _exportPdf() async {
     if (_evaluations.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -54,9 +44,7 @@ class _ExamResultsScreenState extends State<ExamResultsScreen> {
       );
       return;
     }
-
     setState(() => _isExporting = true);
-
     try {
       final pdfBytes = await PdfExportService.instance.generateExamResultPdf(
         examName: widget.examName,
@@ -64,10 +52,8 @@ class _ExamResultsScreenState extends State<ExamResultsScreen> {
         courseCode: widget.courseCode,
         evaluations: _evaluations,
       );
-
       final sanitizedName = widget.examName.replaceAll(RegExp(r'[^\w\s-]'), '_');
       final fileName = 'result_$sanitizedName.pdf';
-
       await Printing.sharePdf(bytes: pdfBytes, filename: fileName);
     } catch (e) {
       if (!mounted) return;
@@ -80,7 +66,6 @@ class _ExamResultsScreenState extends State<ExamResultsScreen> {
       }
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

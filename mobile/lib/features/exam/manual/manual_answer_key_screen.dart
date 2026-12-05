@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-
 import '../../../services/database/database_service.dart';
-
 class ManualAnswerKeyScreen extends StatefulWidget {
   const ManualAnswerKeyScreen({
     super.key,
@@ -9,37 +7,28 @@ class ManualAnswerKeyScreen extends StatefulWidget {
     required this.examName,
     required this.questionCount,
   });
-
   final int examId;
   final String examName;
   final int questionCount;
-
   @override
   State<ManualAnswerKeyScreen> createState() => _ManualAnswerKeyScreenState();
 }
-
 class _ManualAnswerKeyScreenState extends State<ManualAnswerKeyScreen> {
   final Map<int, String?> _answers = {};
-
   bool _saving = false;
   bool _loading = true;
-
   static const options = ['A', 'B', 'C', 'D'];
-
   @override
   void initState() {
     super.initState();
     _loadAnswerKey();
   }
-
   Future<void> _loadAnswerKey() async {
     try {
       final savedAnswers = await DatabaseService.instance.getAnswerKey(
         examId: widget.examId,
       );
-
       if (!mounted) return;
-
       setState(() {
         _answers
           ..clear()
@@ -48,20 +37,16 @@ class _ManualAnswerKeyScreenState extends State<ManualAnswerKeyScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-
       setState(() {
         _loading = false;
       });
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to load answer key: $error')),
       );
     }
   }
-
   Future<void> _save() async {
     setState(() => _saving = true);
-
     try {
       await DatabaseService.instance.saveAnswerKey(
         examId: widget.examId,
@@ -69,13 +54,10 @@ class _ManualAnswerKeyScreenState extends State<ManualAnswerKeyScreen> {
           for (int i = 1; i <= widget.questionCount; i++) i: _answers[i],
         },
       );
-
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Answer key saved successfully.')),
       );
-
       Navigator.of(context).pop(true);
     } finally {
       if (mounted) {
@@ -83,7 +65,6 @@ class _ManualAnswerKeyScreenState extends State<ManualAnswerKeyScreen> {
       }
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

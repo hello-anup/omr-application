@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-
 import '../../../services/database/database_service.dart';
 import '../../../services/image_picker_service.dart';
 import '../../../services/omr_api_service.dart';
@@ -8,7 +7,6 @@ import '../manual/manual_answer_key_screen.dart';
 import '../results/exam_results_screen.dart';
 import '../../scanner/rapid_scan_screen.dart';
 import '../../scanner/scanner_screen.dart';
-
 class ExamDetailsScreen extends StatefulWidget {
   const ExamDetailsScreen({
     super.key,
@@ -17,43 +15,34 @@ class ExamDetailsScreen extends StatefulWidget {
     this.courseName,
     this.courseCode,
   });
-
-  final int examId;
-  final String examName;
-  final String? courseName;
-  final String? courseCode;
-
+final int examId;
+final String examName;
+final String? courseName;
+final String? courseCode;
   @override
   State<ExamDetailsScreen> createState() => _ExamDetailsScreenState();
 }
-
 class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
   static const _maxDetectedQuestions = 30;
-
   final _questionController = TextEditingController();
   Map<int, String?> _answerKey = {};
   bool _loadingKey = true;
   bool _isProcessingSolution = false;
-
   @override
   void initState() {
     super.initState();
     _loadAnswerKey();
   }
-
   @override
   void dispose() {
     _questionController.dispose();
     super.dispose();
   }
-
   Future<void> _loadAnswerKey() async {
     final answerKey = await DatabaseService.instance.getAnswerKey(
       examId: widget.examId,
     );
-
     if (!mounted) return;
-
     setState(() {
       _answerKey = answerKey;
       _loadingKey = false;
@@ -63,17 +52,14 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
       _questionController.text = answerKey.length.toString();
     }
   }
-
   Future<void> _openManualInput() async {
     final count = int.tryParse(_questionController.text.trim());
-
     if (count == null || count <= 0 || count > _maxDetectedQuestions) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Enter a question count from 1 to 30.')),
       );
       return;
     }
-
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => ManualAnswerKeyScreen(
@@ -83,15 +69,12 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
         ),
       ),
     );
-
     if (saved == true) {
       await _loadAnswerKey();
     }
   }
-
   Future<void> _scanSolutionSheet() async {
     final count = int.tryParse(_questionController.text.trim());
-
     if (count == null || count <= 0 || count > _maxDetectedQuestions) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -100,7 +83,6 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
       );
       return;
     }
-
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       builder: (ctx) => SafeArea(
@@ -120,29 +102,21 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
         ),
       ),
     );
-
     if (source == null) return;
-
     final imagePickerService = ImagePickerService();
     final pickedFile = source == ImageSource.camera
         ? await imagePickerService.pickFromCamera()
         : await imagePickerService.pickFromGallery();
-
     if (pickedFile == null) return;
-
     setState(() => _isProcessingSolution = true);
-
     try {
       final omrApi = OmrApiService();
       final result = await omrApi.processImage(
         imagePath: pickedFile.path,
         imageName: pickedFile.name,
       );
-
       const banglaToEnglish = {'ক': 'A', 'খ': 'B', 'গ': 'C', 'ঘ': 'D'};
-
       final answers = <int, String?>{for (int i = 1; i <= count; i++) i: null};
-
       for (final answer in result.answers) {
         if (answer.questionNumber >= 1 && answer.questionNumber <= count) {
           final opt = answer.selectedOption?.trim();
@@ -154,18 +128,13 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
           }
         }
       }
-
       await DatabaseService.instance.saveAnswerKey(
         examId: widget.examId,
         answers: answers,
       );
-
       if (!mounted) return;
-
       await _loadAnswerKey();
-
       if (!mounted) return;
-
       final detectedCount = answers.values.where((v) => v != null).length;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -188,7 +157,6 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
       }
     }
   }
-
   void _openEvaluation() {
     if (_answerKey.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -196,7 +164,6 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
       );
       return;
     }
-
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ScannerScreen(
@@ -207,7 +174,6 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
       ),
     );
   }
-
   void _openRapidScan() {
     if (_answerKey.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -215,7 +181,6 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
       );
       return;
     }
-
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => RapidScanScreen(
@@ -226,7 +191,6 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
       ),
     );
   }
-
   void _openResults() {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -239,14 +203,12 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
       ),
     );
   }
-
   String get _answerKeyStatus {
     if (_loadingKey) return 'Loading answer key...';
     if (_answerKey.isEmpty) return 'No answer key saved yet.';
     final filled = _answerKey.values.where((answer) => answer != null).length;
     return 'Saved answer key: $filled/${_answerKey.length} marked.';
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -290,7 +252,7 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
           Card(
             child: ListTile(
               leading: const Icon(Icons.fact_check_outlined),
-              title: const Text('Answer Key Status'),
+              title: const Text(' Answer Key Status '),
               subtitle: Text(_answerKeyStatus),
             ),
           ),
@@ -299,7 +261,7 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
             controller: _questionController,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(
-              labelText: 'Number of questions',
+              labelText: 'Number of questions ',
               hintText: '1 to 30',
               prefixIcon: Icon(Icons.format_list_numbered),
               border: OutlineInputBorder(),
@@ -338,7 +300,7 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
               subtitle: Text(
                 _isProcessingSolution
                     ? 'Detecting answers...'
-                    : 'Use camera or gallery',
+                    : 'Use camera or gallery->',
               ),
               trailing: _isProcessingSolution
                   ? null
