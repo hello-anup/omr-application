@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-
 import '../../services/omr_api_service.dart';
 import '../result/result_screen.dart';
-
 class ProcessingScreen extends StatefulWidget {
   const ProcessingScreen({
     super.key,
@@ -13,37 +11,29 @@ class ProcessingScreen extends StatefulWidget {
     this.examName,
     this.answerKey = const {},
   });
-
-  final String imageName;
-  final String imagePath;
-  final int? examId;
-  final String? studentRoll;
-  final String? examName;
-  final Map<int, String?> answerKey;
-
+final String imageName;
+final String imagePath;
+final int? examId;
+final String? studentRoll;
+final String? examName;
+final Map<int, String?> answerKey;
   @override
   State<ProcessingScreen> createState() => _ProcessingScreenState();
-}
-
 class _ProcessingScreenState extends State<ProcessingScreen> {
   final OmrApiService _api = OmrApiService();
   bool _isProcessing = false;
   String? _error;
-
   Future<void> _runDetection() async {
-    if (_isProcessing) return;
-
+    if (_isProcessing) return
     setState(() {
       _isProcessing = true;
       _error = null;
     });
-
     try {
       final result = await _api.processImage(
         imagePath: widget.imagePath,
         imageName: widget.imageName,
       );
-
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
@@ -61,19 +51,17 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
       setState(() => _error = e.message);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'Unexpected error: $e');
+      setState(() => _error = 'Unexpected  error: $e');
     } finally {
       if (mounted) setState(() => _isProcessing = false);
     }
   }
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-
     return Scaffold(
-      appBar: AppBar(title: const Text('Process OMR Sheet')),
+      appBar: AppBar(title: const Text('Processing OMR Sheet')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
@@ -91,7 +79,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Image ready for processing',
+                      'Image ready for processing->',
                       style: textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -109,7 +97,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
                         widget.studentRoll!.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Text(
-                        'Student Roll: ${widget.studentRoll}',
+                        'student roll: ${widget.studentRoll}',
                         style: textTheme.bodyLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: colorScheme.primary,
@@ -136,14 +124,14 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
             const SizedBox(height: 10),
             const _ProcessingStep(
               icon: Icons.radio_button_checked,
-              title: 'Bubble detection',
-              description: 'Locate answer bubbles and read selected marks.',
+              title: 'Bubble detection:',
+              description: 'Locate answer bubbles and read selected marks:',
             ),
             const SizedBox(height: 10),
             const _ProcessingStep(
               icon: Icons.fact_check_outlined,
               title: 'Result preparation',
-              description: 'Compare detected answers with the saved key.',
+              description: 'Compare the detected answers with those saved key.',
             ),
             const SizedBox(height: 20),
             if (_error != null) ...[
@@ -168,7 +156,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.play_arrow_outlined),
-              label: Text(_isProcessing ? 'Processing...' : 'Run Detection'),
+              label: Text(_isProcessing ? 'Processing.....'Run Detection'),
             ),
           ],
         ),
@@ -176,23 +164,19 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
     );
   }
 }
-
 class _ProcessingStep extends StatelessWidget {
   const _ProcessingStep({
     required this.icon,
     required this.title,
     required this.description,
   });
-
   final IconData icon;
   final String title;
   final String description;
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
