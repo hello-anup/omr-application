@@ -2,11 +2,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:printing/printing.dart';
-
 import '../../services/database/database_service.dart';
 import '../../services/image_picker_service.dart';
 import '../../services/omr_sheet_generator_service.dart';
-
 class CustomOmrScreen extends StatefulWidget {
   const CustomOmrScreen({
     super.key,
@@ -14,28 +12,22 @@ class CustomOmrScreen extends StatefulWidget {
     this.imagePickerService,
     this.generatorService,
   });
-
   final DatabaseService? databaseService;
   final ImagePickerService? imagePickerService;
   final OmrSheetGeneratorService? generatorService;
-
   @override
   State<CustomOmrScreen> createState() => _CustomOmrScreenState();
 }
-
 class _CustomOmrScreenState extends State<CustomOmrScreen> {
   late final DatabaseService _db;
   late final ImagePickerService _picker;
   late final OmrSheetGeneratorService _generator;
-
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
-
   Uint8List? _logoBytes;
   String? _logoPath;
   bool _isLoading = true;
   bool _isExporting = false;
-
   @override
   void initState() {
     super.initState();
@@ -44,14 +36,12 @@ class _CustomOmrScreenState extends State<CustomOmrScreen> {
     _generator = widget.generatorService ?? OmrSheetGeneratorService.instance;
     _loadSavedProfile();
   }
-
   @override
   void dispose() {
     _nameController.dispose();
     _addressController.dispose();
     super.dispose();
   }
-
   Future<void> _loadSavedProfile() async {
     try {
       final profile = await _db.getInstitutionProfile();
@@ -68,20 +58,16 @@ class _CustomOmrScreenState extends State<CustomOmrScreen> {
         }
       }
     } catch (_) {}
-
     if (mounted) {
       setState(() => _isLoading = false);
     }
   }
-
   Future<void> _pickLogo() async {
     try {
       final file = await _picker.pickFromGallery();
       if (file == null) return;
-
       final bytes = await file.readAsBytes();
       if (!mounted) return;
-
       setState(() {
         _logoBytes = bytes;
         _logoPath = file.path;
@@ -93,36 +79,31 @@ class _CustomOmrScreenState extends State<CustomOmrScreen> {
       );
     }
   }
-
   void _removeLogo() {
     setState(() {
       _logoBytes = null;
       _logoPath = null;
     });
   }
-
   Future<void> _saveProfile() async {
     final name = _nameController.text.trim();
     final address = _addressController.text.trim();
-
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter an institution name.')),
+        const SnackBar(content: Text('Please enter an institution name:')),
       );
       return;
     }
-
     try {
       await _db.saveInstitutionProfile(
         name: name,
         address: address,
         logoPath: _logoPath,
       );
-
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Institution profile saved for future use!'),
+          content: Text('Institution profile saved for future use.'),
           backgroundColor: Colors.green,
         ),
       );
@@ -133,37 +114,29 @@ class _CustomOmrScreenState extends State<CustomOmrScreen> {
       );
     }
   }
-
   Future<void> _exportPdf() async {
     final name = _nameController.text.trim();
     final address = _addressController.text.trim();
-
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter an institution name.')),
       );
       return;
     }
-
     setState(() => _isExporting = true);
-
     try {
-      // Auto-save profile so user doesn't lose it
       await _db.saveInstitutionProfile(
         name: name,
         address: address,
         logoPath: _logoPath,
       );
-
       final pdfBytes = await _generator.generateCustomOmrPdf(
         institutionName: name,
         institutionAddress: address,
         logoBytes: _logoBytes,
       );
-
       final sanitizedName = name.replaceAll(RegExp(r'[^\w\s-]'), '_');
       final fileName = 'omr_sheet_$sanitizedName.pdf';
-
       await Printing.sharePdf(bytes: pdfBytes, filename: fileName);
     } catch (e) {
       if (!mounted) return;
@@ -176,31 +149,26 @@ class _CustomOmrScreenState extends State<CustomOmrScreen> {
       }
     }
   }
-
   Future<void> _previewAndPrint() async {
     final name = _nameController.text.trim();
     final address = _addressController.text.trim();
-
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter an institution name.')),
       );
       return;
     }
-
     try {
       await _db.saveInstitutionProfile(
         name: name,
         address: address,
         logoPath: _logoPath,
       );
-
       final pdfBytes = await _generator.generateCustomOmrPdf(
         institutionName: name,
         institutionAddress: address,
         logoBytes: _logoBytes,
       );
-
       final sanitizedName = name.replaceAll(RegExp(r'[^\w\s-]'), '_');
       await Printing.layoutPdf(
         name: 'omr_sheet_$sanitizedName',
@@ -213,7 +181,6 @@ class _CustomOmrScreenState extends State<CustomOmrScreen> {
       );
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -233,7 +200,6 @@ class _CustomOmrScreenState extends State<CustomOmrScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  // Information banner
                   Card(
                     color: Theme.of(context).colorScheme.primaryContainer,
                     child: Padding(
@@ -269,10 +235,7 @@ class _CustomOmrScreenState extends State<CustomOmrScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 20),
-
-                  // Institution Details Form
                   Text(
                     'Institution Details',
                     style: Theme.of(context)
@@ -284,8 +247,8 @@ class _CustomOmrScreenState extends State<CustomOmrScreen> {
                   TextField(
                     controller: _nameController,
                     decoration: const InputDecoration(
-                      labelText: 'Institution Name *',
-                      hintText: 'e.g. Dhaka College',
+                      labelText: 'Institution Name*',
+                      hintText: 'e.g. Notre Dame College',
                       prefixIcon: Icon(Icons.account_balance_outlined),
                       border: OutlineInputBorder(),
                     ),
@@ -295,15 +258,13 @@ class _CustomOmrScreenState extends State<CustomOmrScreen> {
                     controller: _addressController,
                     decoration: const InputDecoration(
                       labelText: 'Institution Address',
-                      hintText: 'e.g. Mirpur Road, Mohammadpur, Dhaka',
+                      hintText: 'e.g. Motijheel, Dhaka',
                       prefixIcon: Icon(Icons.location_on_outlined),
                       border: OutlineInputBorder(),
                     ),
                   ),
 
                   const SizedBox(height: 20),
-
-                  // Logo Card
                   Text(
                     'Institution Logo',
                     style: Theme.of(context)
@@ -387,10 +348,7 @@ class _CustomOmrScreenState extends State<CustomOmrScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 24),
-
-                  // Action Buttons
                   FilledButton.icon(
                     onPressed: _isExporting ? null : _exportPdf,
                     icon: _isExporting
@@ -401,19 +359,19 @@ class _CustomOmrScreenState extends State<CustomOmrScreen> {
                                 strokeWidth: 2, color: Colors.white),
                           )
                         : const Icon(Icons.picture_as_pdf),
-                    label: const Text('Export OMR Sheet (PDF)'),
+                    label: const Text('Export OMR Sheet as  (PDF)'),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: _previewAndPrint,
                     icon: const Icon(Icons.print_outlined),
-                    label: const Text('Preview & Print Directly'),
+                    label: const Text('Preview  &  Print Directly'),
                   ),
                   const SizedBox(height: 12),
                   TextButton.icon(
                     onPressed: _saveProfile,
                     icon: const Icon(Icons.save_outlined),
-                    label: const Text('Save Profile for Future Use'),
+                    label: const Text('Save Profile for Future Use.'),
                   ),
                 ],
               ),
