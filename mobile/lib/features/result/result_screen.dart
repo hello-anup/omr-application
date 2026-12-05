@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-
 import '../../models/omr_result.dart';
 import '../../services/database/database_service.dart';
-
 class ResultScreen extends StatefulWidget {
   const ResultScreen({
     super.key,
@@ -12,27 +10,22 @@ class ResultScreen extends StatefulWidget {
     this.examName,
     this.answerKey = const {},
   });
-
   final OmrResult result;
   final int? examId;
   final String? studentRoll;
   final String? examName;
   final Map<int, String?> answerKey;
-
   @override
   State<ResultScreen> createState() => _ResultScreenState();
 }
-
 class _ResultScreenState extends State<ResultScreen> {
   bool _isSaved = false;
   bool _isSaving = false;
-
   @override
   void initState() {
     super.initState();
     _saveEvaluation();
   }
-
   Future<void> _saveEvaluation() async {
     final examId = widget.examId;
     final roll = widget.studentRoll;
@@ -43,7 +36,6 @@ class _ResultScreenState extends State<ResultScreen> {
         widget.answerKey.isEmpty) {
       return;
     }
-
     _isSaving = true;
     try {
       await DatabaseService.instance.saveStudentEvaluation(
@@ -55,7 +47,6 @@ class _ResultScreenState extends State<ResultScreen> {
         wrongCount: wrongCount,
         blankCount: blankCount,
       );
-
       if (!mounted) return;
       setState(() {
         _isSaved = true;
@@ -65,84 +56,59 @@ class _ResultScreenState extends State<ResultScreen> {
       _isSaving = false;
     }
   }
-
   String? _clean(String? value) {
     final cleaned = value?.trim().toUpperCase();
     if (cleaned == null || cleaned.isEmpty || cleaned == 'BLANK') return null;
-
     const banglaToEnglish = {'ক': 'A', 'খ': 'B', 'গ': 'C', 'ঘ': 'D'};
-
     return banglaToEnglish[cleaned] ?? cleaned;
   }
-
   String? _keyFor(int questionNumber) {
     return _clean(widget.answerKey[questionNumber]);
   }
-
   String? _selectedFor(DetectedAnswer answer) {
     return _clean(answer.selectedOption);
   }
-
   bool _isCorrect(DetectedAnswer answer) {
     final hasKey = widget.answerKey.containsKey(answer.questionNumber);
     if (!hasKey) return false;
-
     final key = _keyFor(answer.questionNumber);
     final selected = _selectedFor(answer);
-
-    // Special rule: If answer key is Blank/null, EVERY student gets mark
     if (key == null) return true;
     if (answer.needsReview) return false;
     return selected != null && key == selected;
   }
-
   bool _isWrong(DetectedAnswer answer) {
     final hasKey = widget.answerKey.containsKey(answer.questionNumber);
     if (!hasKey) return false;
-
     final key = _keyFor(answer.questionNumber);
     final selected = _selectedFor(answer);
-
-    // Blank answer key gives free mark, so it is never wrong
     if (key == null) return false;
     if (answer.needsReview) return true;
     return selected != null && selected != key;
   }
-
   bool _isBlank(DetectedAnswer answer) {
     final hasKey = widget.answerKey.containsKey(answer.questionNumber);
     if (!hasKey) return _selectedFor(answer) == null && !answer.needsReview;
-
     final key = _keyFor(answer.questionNumber);
     final selected = _selectedFor(answer);
-
-    // If key is null, question counts as correct (free mark)
     if (key == null) return false;
     return selected == null && !answer.needsReview;
   }
-
   int get correctCount => widget.result.answers.where(_isCorrect).length;
-
   int get wrongCount => widget.result.answers.where(_isWrong).length;
-
   int get blankCount => widget.result.answers.where(_isBlank).length;
-
   int get scoreTotal => widget.answerKey.isNotEmpty
       ? widget.answerKey.length
       : widget.result.totalQuestions;
-
   int get answeredCount =>
       widget.result.answers.where((a) => _selectedFor(a) != null).length;
-
   double get scorePercentage =>
       scoreTotal == 0 ? 0.0 : (correctCount / scoreTotal) * 100.0;
-
   @override
   Widget build(BuildContext context) {
     final hasKey = widget.answerKey.isNotEmpty;
-
     return Scaffold(
-      appBar: AppBar(title: const Text('Review Result')),
+      appBar: AppBar(title: const Text('Review Result:')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
@@ -178,7 +144,7 @@ class _ResultScreenState extends State<ResultScreen> {
                                 ),
                                 SizedBox(width: 6),
                                 Text(
-                                  'Result saved successfully',
+                                  'Result saved successfullyhere',
                                   style: TextStyle(
                                     color: Colors.green,
                                     fontWeight: FontWeight.w700,
@@ -210,7 +176,7 @@ class _ResultScreenState extends State<ResultScreen> {
                                 ),
                                 SizedBox(width: 6),
                                 Text(
-                                  'Saving result...',
+                                  'Saving result..',
                                   style: TextStyle(
                                     color: Colors.blue,
                                     fontWeight: FontWeight.w700,
@@ -240,7 +206,7 @@ class _ResultScreenState extends State<ResultScreen> {
                         widget.studentRoll!.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
-                        'Student Roll: ${widget.studentRoll}',
+                        'Student Roll Number: ${widget.studentRoll}',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: Theme.of(context).colorScheme.primary,
@@ -270,7 +236,7 @@ class _ResultScreenState extends State<ResultScreen> {
             _SummaryRow(result: widget.result),
             const SizedBox(height: 22),
             Text(
-              'Detected answers',
+              'Detected answers:',
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -291,7 +257,7 @@ class _ResultScreenState extends State<ResultScreen> {
               onPressed: () =>
                   Navigator.of(context).popUntil((route) => route.isFirst),
               icon: const Icon(Icons.home_outlined),
-              label: const Text('Finish Review'),
+              label: const Text('Finish Review.'),
             ),
           ],
         ),
@@ -299,7 +265,6 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 }
-
 class _ScoreCard extends StatelessWidget {
   const _ScoreCard({
     required this.studentRoll,
@@ -311,7 +276,6 @@ class _ScoreCard extends StatelessWidget {
     required this.score,
     required this.percentage,
   });
-
   final String? studentRoll;
   final int total;
   final int answered;
@@ -320,11 +284,9 @@ class _ScoreCard extends StatelessWidget {
   final int blank;
   final int score;
   final double percentage;
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(18),
@@ -397,14 +359,11 @@ class _ScoreCard extends StatelessWidget {
     );
   }
 }
-
 class _MetricChip extends StatelessWidget {
   const _MetricChip({required this.label, required this.value, this.color});
-
   final String label;
   final String value;
   final Color? color;
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -434,12 +393,9 @@ class _MetricChip extends StatelessWidget {
     );
   }
 }
-
 class _SummaryRow extends StatelessWidget {
   const _SummaryRow({required this.result});
-
   final OmrResult result;
-
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -468,13 +424,10 @@ class _SummaryRow extends StatelessWidget {
     );
   }
 }
-
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({required this.label, required this.value});
-
   final String label;
   final String value;
-
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -492,7 +445,6 @@ class _SummaryCard extends StatelessWidget {
     );
   }
 }
-
 class _AnswerTile extends StatelessWidget {
   const _AnswerTile({
     required this.answer,
@@ -502,7 +454,6 @@ class _AnswerTile extends StatelessWidget {
     required this.isWrong,
     this.isFreeMark = false,
   });
-
   final DetectedAnswer answer;
   final String? selectedAnswer;
   final String? correctAnswer;
