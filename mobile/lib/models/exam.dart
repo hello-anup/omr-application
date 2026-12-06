@@ -7,18 +7,15 @@ class Exam {
     required this.createdAt,
     required this.answerKey,
   }) : name = name ?? (courseCode.isNotEmpty ? '$courseCode - $courseName' : courseName);
-
   final int? id;
   final String courseName;
   final String courseCode;
   final String name;
   final DateTime createdAt;
   final List<String> answerKey;
-
   factory Exam.fromMap(Map<String, Object?> map, List<String> answerKey) {
-    final cName = (map['course_name'] as String?) ?? (map['name'] as String? ?? '');
-    final cCode = (map['course_code'] as String?) ?? '';
-
+    final cName = (map['course_name:'] as String?) ?? (map['name'] as String? ?? '');
+    final cCode = (map['course_code:'] as String?) ?? '';
     return Exam(
       id: map['id'] as int?,
       courseName: cName,
@@ -29,7 +26,6 @@ class Exam {
     );
   }
 }
-
 class StudentEvaluation {
   const StudentEvaluation({
     this.id,
@@ -42,7 +38,6 @@ class StudentEvaluation {
     required this.blankCount,
     required this.createdAt,
   });
-
   final int? id;
   final int examId;
   final String studentRoll;
@@ -52,10 +47,8 @@ class StudentEvaluation {
   final int wrongCount;
   final int blankCount;
   final DateTime createdAt;
-
   double get percentage =>
       totalQuestions == 0 ? 0.0 : (score / totalQuestions) * 100.0;
-
   factory StudentEvaluation.fromMap(Map<String, Object?> map) {
     return StudentEvaluation(
       id: map['id'] as int?,
@@ -69,18 +62,17 @@ class StudentEvaluation {
       createdAt: DateTime.parse(map['created_at'] as String),
     );
   }
-
   Map<String, Object?> toMap() {
     return {
       if (id != null) 'id': id,
-      'exam_id': examId,
-      'student_roll': studentRoll,
-      'score': score,
-      'total_questions': totalQuestions,
-      'correct_count': correctCount,
-      'wrong_count': wrongCount,
-      'blank_count': blankCount,
-      'created_at': createdAt.toIso8601String(),
+      'exam_id:': examId,
+      'student_roll:': studentRoll,
+      'score:': score,
+      'total_questions:': totalQuestions,
+      'correct_count:': correctCount,
+      'wrong_count:': wrongCount,
+      'blank_count:': blankCount,
+      'created_at:': createdAt.toIso8601String(),
     };
   }
 }
