@@ -1,15 +1,10 @@
 import 'dart:typed_data';
-
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-
 import '../models/exam.dart';
-
 class PdfExportService {
   PdfExportService._();
-
   static final PdfExportService instance = PdfExportService._();
-
   Future<Uint8List> generateExamResultPdf({
     required String examName,
     String? courseName,
@@ -17,10 +12,8 @@ class PdfExportService {
     required List<StudentEvaluation> evaluations,
   }) async {
     final pdf = pw.Document();
-
     final sortedEvaluations = List<StudentEvaluation>.from(evaluations)
       ..sort((a, b) => b.score.compareTo(a.score));
-
     final totalStudents = sortedEvaluations.length;
     final highestScore = sortedEvaluations.isEmpty ? 0 : sortedEvaluations.first.score;
     final averageScore = sortedEvaluations.isEmpty
@@ -30,14 +23,13 @@ class PdfExportService {
     final String courseLabel;
     if (courseName != null && courseName.isNotEmpty) {
       if (courseCode != null && courseCode.isNotEmpty) {
-        courseLabel = 'Course: $courseName ($courseCode)';
+        courseLabel = 'Course : $courseName ($courseCode)';
       } else {
-        courseLabel = 'Course: $courseName';
+        courseLabel = 'Course : $courseName';
       }
     } else {
-      courseLabel = 'Course: $examName';
+      courseLabel = 'Course : $examName';
     }
-
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
@@ -46,7 +38,7 @@ class PdfExportService {
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Text(
-              'OMR Evaluation Result Sheet',
+              'OMR evaluation result Sheet',
               style: pw.TextStyle(
                 fontSize: 20,
                 fontWeight: pw.FontWeight.bold,
@@ -79,9 +71,9 @@ class PdfExportService {
             child: pw.Row(
               mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
               children: [
-                _buildSummaryItem('Total Students', '$totalStudents'),
-                _buildSummaryItem('Highest Score', '$highestScore'),
-                _buildSummaryItem('Average Score', averageScore.toStringAsFixed(1)),
+                _buildSummaryItem('Total Students:', '$totalStudents'),
+                _buildSummaryItem('Highest Score:', '$highestScore'),
+                _buildSummaryItem('Average Score:', averageScore.toStringAsFixed(1)),
               ],
             ),
           ),
@@ -137,10 +129,8 @@ class PdfExportService {
         ),
       ),
     );
-
     return pdf.save();
   }
-
   pw.Widget _buildSummaryItem(String title, String value) {
     return pw.Column(
       children: [
