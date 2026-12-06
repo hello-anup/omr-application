@@ -460,18 +460,15 @@ class _AnswerTile extends StatelessWidget {
   final bool isCorrect;
   final bool isWrong;
   final bool isFreeMark;
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final shownSelected = selectedAnswer ?? 'Blank';
-
     final keyLabel = isFreeMark
-        ? 'Key: Blank (Free Mark)'
+        ? 'Key:Blank(Free Mark)'
         : correctAnswer == null
         ? null
-        : 'Key: $correctAnswer';
-
+        : 'Key : $correctAnswer';
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
