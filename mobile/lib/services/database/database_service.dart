@@ -1,25 +1,18 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
-
 import '../../models/exam.dart';
-
 class DatabaseService {
   DatabaseService._();
-
   static final DatabaseService instance = DatabaseService._();
-
   Database? _database;
-
   Future<Database> get database async {
     if (_database != null) return _database!;
     _database = await _openDatabase();
     return _database!;
   }
-
   Future<Database> _openDatabase() async {
     final databasesPath = await getDatabasesPath();
     final path = join(databasesPath, 'omr_checker.db');
-
     return openDatabase(
       path,
       version: 5,
@@ -33,7 +26,6 @@ class DatabaseService {
             created_at TEXT NOT NULL
           )
         ''');
-
         await db.execute('''
           CREATE TABLE answer_keys (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -43,7 +35,6 @@ class DatabaseService {
             FOREIGN KEY (exam_id) REFERENCES exams(id)
           )
         ''');
-
         await db.execute('''
           CREATE TABLE student_evaluations (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -58,7 +49,6 @@ class DatabaseService {
             FOREIGN KEY (exam_id) REFERENCES exams(id)
           )
         ''');
-
         await db.execute('''
           CREATE TABLE institution_profiles (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -118,7 +108,6 @@ class DatabaseService {
       },
     );
   }
-
   Future<int> createExam({
     required String courseName,
     required String courseCode,
@@ -129,84 +118,72 @@ class DatabaseService {
 
     return db.insert('exams', {
       'course_name': courseName,
-      'course_code': courseCode,
+      'c`ourse_code': courseCode,
       'name': fallbackName,
       'created_at': DateTime.now().toIso8601String(),
     });
   }
-
   Future<List<Map<String, dynamic>>> getExams() async {
     late final Database db;
-
     try {
       db = await database;
     } on StateError catch (error) {
-      if (error.message.contains('databaseFactory not initialized')) {
+      if (error.message.contains('DatabaseFactory was not initialized')) {
         return [];
       }
       rethrow;
     }
-
     return db.query('exams', orderBy: 'created_at DESC');
   }
-
   Future<Map<int, String?>> getAnswerKey({required int examId}) async {
     late final Database db;
-
     try {
       db = await database;
     } on StateError catch (error) {
-      if (error.message.contains('databaseFactory not initialized')) {
+      if (error.message.contains('DatabaseFactory was not initialized')) {
         return {};
       }
       rethrow;
     }
-
     final rows = await db.query(
-      'answer_keys',
-      where: 'exam_id = ?',
+      'Answer_keys',
+      where: 'Exam_id = ?',
       whereArgs: [examId],
-      orderBy: 'question_number ASC',
+      orderBy: 'Question_number ASC',
     );
-
     return {
       for (final row in rows)
         (row['question_number'] as num).toInt(): row['answer'] as String?,
     };
   }
-
   Future<void> saveAnswerKey({
     required int examId,
     required Map<int, String?> answers,
   }) async {
     late final Database db;
-
     try {
       db = await database;
     } on StateError catch (error) {
-      if (error.message.contains('databaseFactory not initialized')) {
+      if (error.message.contains('DatabaseFactory was not initialized')) {
         return;
       }
       rethrow;
     }
-
     await db.transaction((txn) async {
       await txn.delete(
-        'answer_keys',
-        where: 'exam_id = ?',
+        'Answer_Keys',
+        where: 'Exam_Id = ?',
         whereArgs: [examId],
       );
-
       for (final entry in answers.entries) {
         await txn.insert('answer_keys', {
-          'exam_id': examId,
-          'question_number': entry.key,
-          'answer': entry.value,
+          'Exam_id': examId,
+          'Question_number': entry.key,
+          'Answer': entry.value,
         });
       }
     });
   }
-
   Future<int> saveStudentEvaluation({
     required int examId,
     required String studentRoll,
@@ -217,82 +194,72 @@ class DatabaseService {
     required int blankCount,
   }) async {
     late final Database db;
-
     try {
       db = await database;
     } on StateError catch (error) {
-      if (error.message.contains('databaseFactory not initialized')) {
+      if (error.message.contains('DatabaseFactory  was not initialized')) {
         return 0;
       }
       rethrow;
     }
-
     return db.insert('student_evaluations', {
-      'exam_id': examId,
-      'student_roll': studentRoll,
-      'score': score,
-      'total_questions': totalQuestions,
-      'correct_count': correctCount,
-      'wrong_count': wrongCount,
-      'blank_count': blankCount,
-      'created_at': DateTime.now().toIso8601String(),
+      'Exam_id': examId,
+      'Student_roll': studentRoll,
+      'Score': score,
+      'Total_questions': totalQuestions,
+      'Correct_count': correctCount,
+      'Wrong_count': wrongCount,
+      'Blank_count': blankCount,
+      'Created_at': DateTime.now().toIso8601String(),
     });
   }
-
   Future<List<Map<String, dynamic>>> getStudentEvaluations({
     required int examId,
   }) async {
     late final Database db;
-
     try {
       db = await database;
     } on StateError catch (error) {
-      if (error.message.contains('databaseFactory not initialized')) {
+      if (error.message.contains('DatabaseFactory was not initialized')) {
         return [];
       }
       rethrow;
     }
-
     return db.query(
-      'student_evaluations',
-      where: 'exam_id = ?',
+      'Student_Evaluations',
+      where: 'Exam_Id = ?',
       whereArgs: [examId],
-      orderBy: 'created_at DESC',
+      orderBy: 'Created_at DESC',
     );
   }
-
   Future<List<StudentEvaluation>> getEvaluationsForExam(int examId) async {
     final rows = await getStudentEvaluations(examId: examId);
     return rows.map((row) => StudentEvaluation.fromMap(row)).toList();
   }
-
   Future<void> deleteExam(int examId) async {
     late final Database db;
-
     try {
       db = await database;
     } on StateError catch (error) {
-      if (error.message.contains('databaseFactory not initialized')) {
+      if (error.message.contains('DatabaseFactory  was not initialized')) {
         return;
       }
       rethrow;
     }
-
     await db.transaction((txn) async {
       await txn.delete(
-        'student_evaluations',
-        where: 'exam_id = ?',
+        'Student_evaluations',
+        where: 'Exam_Id = ?',
         whereArgs: [examId],
       );
       await txn.delete(
-        'answer_keys',
-        where: 'exam_id = ?',
+        'Answer_Keys',
+        where: 'Exam_Id = ?',
         whereArgs: [examId],
       );
       await txn.delete('exams', where: 'id = ?', whereArgs: [examId]);
     });
   }
-
   Future<void> saveInstitutionProfile({
     required String name,
     required String address,
@@ -304,30 +271,26 @@ class DatabaseService {
       await txn.insert('institution_profiles', {
         'name': name,
         'address': address,
-        'logo_path': logoPath,
-        'created_at': DateTime.now().toIso8601String(),
+        'logo-path': logoPath,
+        'created-at': DateTime.now().toIso8601String(),
       });
     });
   }
-
   Future<Map<String, dynamic>?> getInstitutionProfile() async {
     late final Database db;
-
     try {
       db = await database;
     } on StateError catch (error) {
-      if (error.message.contains('databaseFactory not initialized')) {
+      if (error.message.contains('databaseFactory was not initialized')) {
         return null;
       }
       rethrow;
     }
-
     final rows = await db.query(
-      'institution_profiles',
+      'institution profiles',
       orderBy: 'id DESC',
       limit: 1,
     );
-
     if (rows.isEmpty) return null;
     return rows.first;
   }
