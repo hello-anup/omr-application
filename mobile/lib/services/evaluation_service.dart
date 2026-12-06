@@ -43,7 +43,7 @@ class EvaluationService {
         // Student marked multiple bubbles when solution has 1 right answer -> got 0 mark (wrong)
         wrongCount++;
       } else if (selected == null) {
-        blankCount++;
+        blankCount++; 
       } else if (selected == key) {
         correctCount++;
       } else {
