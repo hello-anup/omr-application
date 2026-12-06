@@ -1,14 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-
 class OmrSheetGeneratorService {
   OmrSheetGeneratorService._();
   static final instance = OmrSheetGeneratorService._();
-
   static const double templateWidth = 1370.0;
   static const double templateHeight = 2048.0;
-
   Future<Uint8List> generateCustomOmrPdf({
     required String institutionName,
     required String institutionAddress,
@@ -16,25 +13,19 @@ class OmrSheetGeneratorService {
     Uint8List? templateImageBytes,
   }) async {
     final pdf = pw.Document();
-
     final templateBytes = templateImageBytes ??
-        (await rootBundle.load('assets/images/template_omr.png'))
+        (await rootBundle.load('Assets/Images/Template_Omr.png'))
             .buffer
             .asUint8List();
-
     final templateImage = pw.MemoryImage(templateBytes);
     final logoImage = logoBytes != null ? pw.MemoryImage(logoBytes) : null;
-
     const pageFormat = PdfPageFormat.a4;
     final availableWidth = pageFormat.availableWidth;
     final availableHeight = pageFormat.availableHeight;
-
-    // Scale to fit available A4 area while preserving 1370:2048 ratio
     final scale = (availableWidth / templateWidth)
         .clamp(0.0, availableHeight / templateHeight);
     final renderWidth = templateWidth * scale;
     final renderHeight = templateHeight * scale;
-
     pdf.addPage(
       pw.Page(
         pageFormat: pageFormat,
@@ -46,12 +37,9 @@ class OmrSheetGeneratorService {
               height: renderHeight,
               child: pw.Stack(
                 children: [
-                  // Base OMR template
                   pw.Positioned.fill(
                     child: pw.Image(templateImage, fit: pw.BoxFit.fill),
                   ),
-
-                  // Cover "Universal OMR sheet", "Institution Name", "Institution Address"
                   pw.Positioned(
                     left: (375.0 / templateWidth) * renderWidth,
                     top: (10.0 / templateHeight) * renderHeight,
@@ -93,8 +81,6 @@ class OmrSheetGeneratorService {
                       ),
                     ),
                   ),
-
-                  // Cover "Logo" text inside the Logo box and place custom logo
                   pw.Positioned(
                     left: (547.0 / templateWidth) * renderWidth,
                     top: (203.0 / templateHeight) * renderHeight,
